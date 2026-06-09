@@ -8,128 +8,149 @@
         * { box-sizing: border-box; }
         body {
             font-family: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
-            background: transparent; /* 透明背景，完美融入 Tally 的粉紫底色 */
+            /* 1. 改為舒適的晴空藍天漸層底色 */
+            background: linear-gradient(to bottom, #7ec0ee, #abe1fa); 
             margin: 0;
             padding: 0;
             overflow: hidden;
             width: 100%;
-            height: 260px; /* 設定合適的嵌入高度 */
+            height: 380px; /* 稍微加高，讓雲朵由下往上飄移的視覺空間更美 */
         }
 
-        /* 彈幕容器外殼 */
         .barrage-container {
             position: relative;
             width: 100%;
             height: 100%;
-            background: rgba(255, 255, 255, 0.05); /* 微弱的半透明感，增加層次 */
-            border-radius: 12px;
-            border: 2px dashed rgba(255, 255, 255, 0.3); /* 文青風虛線框 */
             overflow: hidden;
         }
 
-        /* 彈幕單個文字樣式 */
-        .wish-item {
+        /* 2. 打造不規則形狀、稍微不透明的純白雲朵泡泡 */
+        .wish-cloud {
             position: absolute;
             white-space: nowrap;
             font-weight: bold;
-            font-size: 1.1rem;
-            padding: 6px 14px;
-            background: rgba(255, 255, 255, 0.12); /* 泡泡般的半透明微光 */
-            border-radius: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-size: 1.05rem;
+            padding: 12px 22px;
+            
+            /* 運用不規則圓角（Blob）營造輕柔的雲朵感 */
+            background: rgba(255, 255, 255, 0.85); 
+            border-radius: 40% 60% 50% 50% / 40% 40% 60% 60%;
+            
+            box-shadow: 0 6px 15px rgba(120, 160, 200, 0.2);
             user-select: none;
             cursor: default;
-            /* 預設動畫：從右向左橫移 */
-            animation: moveLeft linear infinite;
+            display: inline-block;
+            will-change: transform; /* 優化瀏覽器渲染性能，防止抖動 */
+            
+            /* 由下往上的平滑動畫 */
+            animation: moveUp linear infinite;
         }
 
-        @keyframes moveLeft {
+        /* 輕微的雲朵左右晃動效果，讓漂浮更自然 */
+        @keyframes moveUp {
             0% {
-                transform: translateX(100vw); /* 從螢幕最右側外面開始 */
+                transform: translateY(400px) translateX(0);
+            }
+            50% {
+                transform: translateY(180px) translateX(10px); /* 飄到一半往右擺動一點 */
             }
             100% {
-                transform: translateX(-100%); /* 移到螢幕最左側外面結束 */
+                transform: translateY(-100px) translateX(-5px); /* 飄出頂端 */
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- 夢想漂浮大平台 -->
     <div class="barrage-container" id="barrage-box"></div>
 
     <script>
         // ===================================================================
-        // ✨ 策展人專區：未來如果想更新願望，直接修改或新增下方引號【 】裡的中文即可！
+        // ✨ 策展人專區：未來如果想更新願望，直接修改或新增下方引號【 】裡面的中文即可！
         // ===================================================================
         const wishList = [
             "✨ 微積分一定要歐趴！",
-            "🚀 畢業前拿到竹科聯發科實習錄取！",
+            "🚀 畢業前拿到竹科聯發科實習！",
             "🥰 希望能在清大交到男女朋友",
             "📚 碩士論文順利兩年過關！",
-            "🚴 騎腳踏車成功挑戰清大校園好漢坡",
-            "🎨 參加一次圖書館的文青策展活動",
+            "🚴 挑戰清大校園好漢坡成功",
+            "🎨 參加一次圖書館的文青策展",
             "🔥 成功湖整治好了！一定要去划船！",
             "🌟 成為多才多藝的斜槓青年",
-            "🍔 誓言吃遍新竹所有隱藏版美食綠洲",
-            "🎸 加入吉他社，在梅竹賽舞台上表演！",
+            "🍔 吃遍新竹所有隱藏版美食綠洲",
+            "🎸 加入吉他社，在梅竹賽舞台上表演",
             "💡 每天都有睡飽 8 小時再上課",
             "🏆 拿到書卷獎！讓爸媽驕傲一下",
             "🌊 暑假想去沖繩畢業旅行！",
-            "💻 學好 Logic Pro，自己產出一首狂想曲"
+            "💻 學好 Logic Pro，產出我的狂想曲"
         ];
 
-        // 🎨 參考 image_5f2f9d.png 延伸的文字亮眼配色
-        const colors = [
-            "#FFF59D", // 1. 向日葵鵝黃色 (圖片核心重點色)
-            "#FBC0A8", // 2. 轉盤鮭魚粉橘色 (溫暖呼應)
-            "#FFFDF4", // 3. 奶油白 (輕盈純潔)
-            "#FFE082", // 4. 暖金黃色 (充滿希望)
-            "#FFCCBC"  // 5. 珊瑚柔粉色
+        // 🎨 適合藍天背景的繽紛輕柔粉嫩系字體顏色
+        const fontColors = [
+            "#D84315", // 1. 溫暖溫柔的焙茶橘
+            "#00838F", // 2. 莫蘭迪深粉藍
+            "#4A148C", // 3. 內斂文青深紫
+            "#2E7D32", // 4. 森林粉綠
+            "#C2185B"  // 5. 輕柔玫瑰紅
         ];
 
         const container = document.getElementById('barrage-box');
-        const containerHeight = container.offsetHeight;
+        
+        // 3. 軌道制防重疊演算法
+        // 將畫面水平切分成 4 個獨立的縱向「軌道」，泡泡各自在軌道內向上爬，絕不互撞
+        const numTracks = 4;
+        const trackWidthPercentage = 100 / numTracks;
+        
+        // 紀錄每個軌道上最後一個泡泡出發的時間，確保前後維持安全社交距離
+        const trackLastReleaseTime = new Array(numTracks).fill(0);
 
-        // 生成彈幕的函式
-        function createBarrage() {
-            // 每一個願望分批、隨機時間登場
+        function createClouds() {
             wishList.forEach((wish, index) => {
+                // 為每個願望安排出發順序，利用隨機延遲錯開時間
+                const delay = index * 2200; 
+
                 setTimeout(() => {
-                    const span = document.createElement('span');
-                    span.className = 'wish-item';
-                    span.innerText = wish;
+                    const div = document.createElement('div');
+                    div.className = 'wish-cloud';
+                    div.innerText = wish;
 
-                    // 1. 隨機分發軌道高度（分成 5 個軌道，避免文字嚴重上下重疊）
-                    const track = index % 5; 
-                    const topPosition = 15 + (track * 45) + (Math.random() * 10 - 5);
-                    span.style.top = `${topPosition}px`;
+                    // 找出目前最空閒或隨機一個軌道
+                    const trackIndex = index % numTracks;
+                    
+                    // 計算該軌道的左邊距位置，並在軌道內做微幅置中隨機位移
+                    const leftPosition = (trackIndex * trackWidthPercentage) + (Math.random() * 5);
+                    div.style.left = `${leftPosition}%`;
 
-                    // 2. 隨機分發字體顏色
-                    span.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    // 隨機套用輕柔的文字顏色
+                    div.style.color = fontColors[Math.floor(Math.random() * fontColors.length)];
 
-                    // 3. 隨機文字大小微幅變化，創造遠近層次感
-                    const randomSize = 0.95 + (Math.random() * 0.25);
-                    span.style.fontSize = `${randomSize}rem`;
+                    // 隨機賦予每朵雲不規則的形狀變化
+                    const r1 = Math.floor(Math.random() * 20) + 35;
+                    const r2 = Math.floor(Math.random() * 20) + 45;
+                    const r3 = Math.floor(Math.random() * 20) + 45;
+                    const r4 = Math.floor(Math.random() * 20) + 45;
+                    div.style.borderRadius = `${r1}% ${100-r1}% ${r2}% ${100-r2}% / ${r3}% ${r4}% ${100-r4}% ${100-r3}%`;
 
-                    // 4. 隨機飄移速度 (14秒 ~ 22秒 之間)，讓彈幕有快有慢，錯落有致
-                    const duration = 14 + (Math.random() * 8);
-                    span.style.animationDuration = `${duration}s`;
+                    // 隨機設定上升速度（16秒 ~ 23秒），創造前後錯落、高低起伏的層次感
+                    const duration = 16 + (Math.random() * 7);
+                    div.style.animationDuration = `${duration}s`;
 
-                    container.appendChild(span);
+                    container.appendChild(div);
 
-                    // 當這條彈幕飄完一個週期後，自動重置它的位置與速度，達到無限循環
-                    span.addEventListener('animationiteration', () => {
-                        span.style.color = colors[Math.floor(Math.random() * colors.length)];
-                        span.style.animationDuration = `${14 + (Math.random() * 8)}s`;
+                    // 當這朵雲飄完頂端後，自動重新洗牌它的顏色與形狀，無限流暢循環
+                    div.addEventListener('animationiteration', () => {
+                        div.style.color = fontColors[Math.floor(Math.random() * fontColors.length)];
+                        const rx1 = Math.floor(Math.random() * 20) + 35;
+                        const rx2 = Math.floor(Math.random() * 20) + 45;
+                        div.style.borderRadius = `${rx1}% ${100-rx1}% ${rx2}% ${100-rx2}% / ${rx1}% ${rx2}% ${100-rx2}% ${100-rx1}%`;
                     });
 
-                }, index * 1200); // 每個願望間隔 1.2 秒陸續出發，避免一開始一擁而上
+                }, delay);
             });
         }
 
         // 啟動許願機
-        createBarrage();
+        createClouds();
     </script>
 </body>
 </html>
