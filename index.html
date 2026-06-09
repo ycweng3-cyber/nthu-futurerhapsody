@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【未來許願機】新生的未來狂想曲</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+            background: transparent; /* 透明背景，完美融入 Tally 的粉紫底色 */
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100%;
+            height: 260px; /* 設定合適的嵌入高度 */
+        }
+
+        /* 彈幕容器外殼 */
+        .barrage-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05); /* 微弱的半透明感，增加層次 */
+            border-radius: 12px;
+            border: 2px dashed rgba(255, 255, 255, 0.3); /* 文青風虛線框 */
+            overflow: hidden;
+        }
+
+        /* 彈幕單個文字樣式 */
+        .wish-item {
+            position: absolute;
+            white-space: nowrap;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.12); /* 泡泡般的半透明微光 */
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            user-select: none;
+            cursor: default;
+            /* 預設動畫：從右向左橫移 */
+            animation: moveLeft linear infinite;
+        }
+
+        @keyframes moveLeft {
+            0% {
+                transform: translateX(100vw); /* 從螢幕最右側外面開始 */
+            }
+            100% {
+                transform: translateX(-100%); /* 移到螢幕最左側外面結束 */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 夢想漂浮大平台 -->
+    <div class="barrage-container" id="barrage-box"></div>
+
+    <script>
+        // ===================================================================
+        // ✨ 策展人專區：未來如果想更新願望，直接修改或新增下方引號【 】裡的中文即可！
+        // ===================================================================
+        const wishList = [
+            "✨ 微積分一定要歐趴！",
+            "🚀 畢業前拿到竹科聯發科實習錄取！",
+            "🥰 希望能在清大交到男女朋友",
+            "📚 碩士論文順利兩年過關！",
+            "🚴 騎腳踏車成功挑戰清大校園好漢坡",
+            "🎨 參加一次圖書館的文青策展活動",
+            "🔥 成功湖整治好了！一定要去划船！",
+            "🌟 成為多才多藝的斜槓青年",
+            "🍔 誓言吃遍新竹所有隱藏版美食綠洲",
+            "🎸 加入吉他社，在梅竹賽舞台上表演！",
+            "💡 每天都有睡飽 8 小時再上課",
+            "🏆 拿到書卷獎！讓爸媽驕傲一下",
+            "🌊 暑假想去沖繩畢業旅行！",
+            "💻 學好 Logic Pro，自己產出一首狂想曲"
+        ];
+
+        // 🎨 參考 image_5f2f9d.png 延伸的文字亮眼配色
+        const colors = [
+            "#FFF59D", // 1. 向日葵鵝黃色 (圖片核心重點色)
+            "#FBC0A8", // 2. 轉盤鮭魚粉橘色 (溫暖呼應)
+            "#FFFDF4", // 3. 奶油白 (輕盈純潔)
+            "#FFE082", // 4. 暖金黃色 (充滿希望)
+            "#FFCCBC"  // 5. 珊瑚柔粉色
+        ];
+
+        const container = document.getElementById('barrage-box');
+        const containerHeight = container.offsetHeight;
+
+        // 生成彈幕的函式
+        function createBarrage() {
+            // 每一個願望分批、隨機時間登場
+            wishList.forEach((wish, index) => {
+                setTimeout(() => {
+                    const span = document.createElement('span');
+                    span.className = 'wish-item';
+                    span.innerText = wish;
+
+                    // 1. 隨機分發軌道高度（分成 5 個軌道，避免文字嚴重上下重疊）
+                    const track = index % 5; 
+                    const topPosition = 15 + (track * 45) + (Math.random() * 10 - 5);
+                    span.style.top = `${topPosition}px`;
+
+                    // 2. 隨機分發字體顏色
+                    span.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+                    // 3. 隨機文字大小微幅變化，創造遠近層次感
+                    const randomSize = 0.95 + (Math.random() * 0.25);
+                    span.style.fontSize = `${randomSize}rem`;
+
+                    // 4. 隨機飄移速度 (14秒 ~ 22秒 之間)，讓彈幕有快有慢，錯落有致
+                    const duration = 14 + (Math.random() * 8);
+                    span.style.animationDuration = `${duration}s`;
+
+                    container.appendChild(span);
+
+                    // 當這條彈幕飄完一個週期後，自動重置它的位置與速度，達到無限循環
+                    span.addEventListener('animationiteration', () => {
+                        span.style.color = colors[Math.floor(Math.random() * colors.length)];
+                        span.style.animationDuration = `${14 + (Math.random() * 8)}s`;
+                    });
+
+                }, index * 1200); // 每個願望間隔 1.2 秒陸續出發，避免一開始一擁而上
+            });
+        }
+
+        // 啟動許願機
+        createBarrage();
+    </script>
+</body>
+</html>
